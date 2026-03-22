@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BookIt — All Appointments</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; color: #222; }
+    header { background: #1B4F72; color: white; padding: 20px 40px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { font-size: 1.6rem; }
+    header a { color: #a8d4f5; text-decoration: none; font-size: 0.9rem; }
+    header a:hover { color: white; }
+    .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+    h2 { font-size: 1.4rem; color: #1B4F72; margin-bottom: 20px; }
+    .empty { text-align: center; color: #888; padding: 60px 0; font-size: 1rem; }
+    .appt-card { background: white; border-radius: 12px; padding: 20px 24px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .appt-info h3 { font-size: 1rem; margin-bottom: 4px; }
+    .appt-info p { font-size: 0.85rem; color: #666; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .badge.confirmed { background: #d4edda; color: #155724; }
+    .badge.cancelled { background: #f8d7da; color: #721c24; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 7px 14px; border-radius: 7px; border: none; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.85; }
+    .btn-cancel { background: #f8d7da; color: #721c24; }
+    .btn-update { background: #d0e8ff; color: #0d3c6e; }
+    .update-form { display: none; margin-top: 12px; width: 100%; }
+    .update-form.open { display: flex; gap: 8px; flex-wrap: wrap; }
+    .update-form input { flex: 1; padding: 8px 12px; border: 1px solid #ccc; border-radius: 7px; font-size: 0.85rem; min-width: 200px; }
+    .update-form button { padding: 8px 16px; background: #1B4F72; color: white; border: none; border-radius: 7px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>📅 BookIt</h1>
+  <a href="/">← Book new appointment</a>
+</header>
+<div class="container">
+  <h2>All Appointments</h2>
+  {% if not appointments %}
+    <p class="empty">No appointments yet. <a href="/">Book the first one →</a></p>
+  {% endif %}
+  {% for a in appointments %}
+  <div class="appt-card">
+    <div class="appt-info">
+      <h3>{{ a.name }} — {{ a.service }}</h3>
+      <p>{{ a.date }} at {{ a.time }} &nbsp;|&nbsp; {{ a.phone }}</p>
+      <span class="badge {{ a.status }}">{{ a.status.upper() }}</span>
+    </div>
+    {% if a.status == 'confirmed' %}
+    <div class="actions">
+      <form action="/cancel/{{ a.id }}" method="POST" style="display:inline">
+        <button class="btn btn-cancel" type="submit" onclick="return confirm('Cancel this appointment?')">Cancel & SMS</button>
+      </form>
+      <button class="btn btn-update" onclick="this.closest('.appt-card').querySelector('.update-form').classList.toggle('open')">Send Update</button>
+    </div>
+    <form class="update-form" action="/update/{{ a.id }}" method="POST">
+      <input type="text" name="message" placeholder="e.g. Your session is now at 3pm" required />
+      <button type="submit">Send SMS</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+</body>
+</html>
